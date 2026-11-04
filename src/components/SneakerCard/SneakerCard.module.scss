@@ -1,0 +1,52 @@
+.card {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--card-w);
+  margin-left: calc(var(--card-w) / -2);
+  // scale from the base so every pair sits on the same shelf line
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  padding: 0 0 26px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform, opacity;
+
+  &[data-active] {
+    cursor: grab;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+    // soft product depth that follows the cut-out silhouette
+    filter: drop-shadow(0 18px 22px rgba(32, 32, 32, 0.12)) drop-shadow(0 4px 6px rgba(32, 32, 32, 0.08));
+  }
+}
+
+.tilt {
+  transform-style: preserve-3d;
+}
+
+.float {
+  position: relative;
+  z-index: 1;
+}
+
+.shadow {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 8px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(32, 32, 32, 0.5) 0%, rgba(32, 32, 32, 0) 70%);
+  filter: blur(6px);
+  pointer-events: none;
+}

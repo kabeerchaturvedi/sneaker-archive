@@ -1,0 +1,117 @@
+.carousel {
+  --card-w: clamp(260px, 46vw, 620px);
+  margin-top: clamp(24px, 4vw, 48px);
+}
+
+.stage {
+  position: relative;
+  // image ratio (304/600) + float headroom + shadow
+  height: calc(var(--card-w) * 0.507 + 72px);
+  overflow: hidden;
+  perspective: 1400px;
+  touch-action: pan-y;
+}
+
+.track {
+  position: absolute;
+  inset: 0 0 18px;
+  transform-style: preserve-3d;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.shelf {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  width: min(1100px, calc(100% - 2 * var(--gutter)));
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--border) 8%,
+    var(--accent-soft) 50%,
+    var(--border) 92%,
+    transparent
+  );
+  display: flex;
+  justify-content: space-between;
+  padding: 0 8%;
+  pointer-events: none;
+}
+
+.bracket {
+  width: 1px;
+  height: 10px;
+  background: var(--accent-soft);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 18px;
+}
+
+.navButton {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 70%, #fff);
+  transition:
+    border-color 0.3s var(--ease-out),
+    transform 0.3s var(--ease-out),
+    background-color 0.3s var(--ease-out);
+
+  &:hover {
+    border-color: var(--text);
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.96);
+  }
+}
+
+.counter {
+  margin: 0;
+  min-width: 92px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+
+  strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+}
+
+.divider {
+  display: inline-block;
+  width: 26px;
+  height: 1px;
+  margin: 0 10px;
+  vertical-align: middle;
+  background: var(--border);
+}
+
+@media (max-width: 640px) {
+  .carousel {
+    --card-w: min(78vw, 360px);
+  }
+
+  .controls {
+    gap: 20px;
+  }
+}
