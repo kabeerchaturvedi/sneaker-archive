@@ -17,9 +17,9 @@ Push to GitHub, import the repo in Vercel, and keep the defaults (framework: Vit
 
 ## Add a pair
 
-1. Export a **transparent, side-profile (lateral) photo** with the toe pointing right. About 1200px wide WebP works best.
-2. Put it in `public/sneakers/`.
-3. Add an entry to `src/data/sneakers.ts`. The order of the array is the order in the carousel.
+1. Export a **transparent, side-profile (lateral) photo** with the toe pointing right. About 1200px wide WebP works best. Keep every pair at the same scale and lighting.
+2. Put it in `src/assets/sneakers/`.
+3. Add an entry to `src/data/sneakers.ts` with `image: img('your-file.webp')`. The order of the array is the order on the shelf.
 
 ```ts
 {
@@ -29,22 +29,27 @@ Push to GitHub, import the repo in Vercel, and keep the defaults (framework: Vit
   nickname: 'Panda',
   year: 2021,
   colourway: 'White / Black',
-  image: 'sneakers/nike-dunk-low-panda.webp',
+  image: img('nike-dunk-low-panda.webp'),
   category: 'Lifestyle',
   description: 'Your story for this pair.',
 }
 ```
 
-Entries 02 and 03 are placeholders (tonal variants of the Yeezy photo). Replace or delete them. Social links and the established year live in the same file.
+Entries 02–07 are placeholders (tonal variants of the Yeezy photo). Replace or delete them. Social links and the established year live in the same file.
 
-## How the carousel works
+## How the shelf works
 
-- `Hero` owns the selected index and passes it to `SneakerCarousel` and `SneakerInfo`.
-- Each `SneakerCard` gets its signed circular distance from the selection (`0` = featured, `±1` = neighbours) and animates to a pose for that distance. This keeps wrap-around seamless at any collection size.
-- Cards scale from their base, so every pair sits on the same shelf line.
-- The featured pair floats and tilts slightly with the pointer (fine pointers only). Neighbours are scaled down, faded and turned in perspective.
-- Input: prev/next buttons, ← / → keys, mouse drag, touch swipe, and clicking a neighbour.
-- `prefers-reduced-motion` turns off the float, tilt and marquee and shortens transitions.
+Modelled on a clothing-rack portfolio: every pair is on the shelf at once.
+
+- At rest each pair is turned edge-on (`rotateY` ≈ 70–84°), so it shows as a narrow sliver.
+- The pair under the cursor (or the selected one) turns to face the viewer while its slot widens, so the neighbours slide apart.
+- `shelfGeometry()` in `SneakerCarousel.tsx` sizes the featured pair and the slivers to fit the screen and the collection size. Add pairs and the slivers get thinner.
+- Hover only reacts to real pointer movement plus a 90ms dwell, so the shelf reflowing under a still cursor never causes flicker. The detail panel follows after a 180ms pause.
+- `Hero` owns `selectedIndex` and `hoveredIndex`; the active pair is `hovered ?? selected`.
+- Input: hover, click/tap, ← / → keys (wrap around), prev/next buttons, mouse drag and touch swipe.
+- `prefers-reduced-motion` turns off the float and marquee and shortens transitions.
+
+`INLINE_ASSETS=1 npm run build` inlines the images into the bundle (used for the single-file preview).
 
 ## Structure
 
@@ -52,7 +57,8 @@ Entries 02 and 03 are placeholders (tonal variants of the Yeezy photo). Replace 
 src/
   components/  Navbar, Hero, SneakerCarousel, SneakerCard, SneakerInfo, Footer
   data/        sneakers.ts
-  hooks/       useMediaQuery.ts
+  hooks/       useElementWidth.ts, useDebouncedValue.ts
+  assets/      sneakers/ (pair images)
   types/       sneaker.ts
   styles/      global.scss
   App.tsx

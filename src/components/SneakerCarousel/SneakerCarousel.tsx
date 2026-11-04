@@ -1,161 +1,176 @@
-import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring, type PanInfo } from 'framer-motion';
+import { useCallback, useEffect, useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Sneaker } from '../../types/sneaker';
-import { SneakerCard } from '../SneakerCard/SneakerCard';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { SneakerCard, type ShelfGeometry } from '../SneakerCard/SneakerCard';
+import { useElementWidth } from '../../hooks/useElementWidth';
 import styles from './SneakerCarousel.module.scss';
 
 interface SneakerCarouselProps {
   sneakers: Sneaker[];
+  /** The pair that is turned to face the viewer (hovered, or else selected). */
   activeIndex: number;
-  onChange: (index: number) => void;
+  /** The pair the visitor last chose with a click, tap, key or swipe. */
+  selectedIndex: number;
+  onSelect: (index: number) => void;
+  onHover: (index: number | null) => void;
 }
 
-const SWIPE_DISTANCE = 60;
-const SWIPE_VELOCITY = 450;
+const SWIPE_DISTANCE = 50;
+const SWIPE_VELOCITY = 400;
+/** Minimum time a hover must rest before the next pair may turn — stops flicker while the shelf reflows. */
+const HOVER_DWELL_MS = 90;
+const IMAGE_RATIO = 304 / 600;
 const pad = (n: number) => String(n).padStart(2, '0');
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-/** Signed shortest distance from `active` to `i` on a loop of `n` items. */
-function circularOffset(i: number, active: number, n: number) {
-  let d = i - active;
-  if (d > n / 2) d -= n;
-  if (d < -n / 2) d += n;
-  return d;
+/** Fits every pair on one shelf: the featured pair at full width, the rest as edge-on slivers. */
+function shelfGeometry(containerW: number, count: number): ShelfGeometry {
+  const compact = containerW < 640;
+  const activeW = Math.round(compact ? clamp(containerW * 0.62, 200, 280) : clamp(containerW * 0.34, 300, 460));
+  const gap = compact ? 2 : 6;
+  const free = containerW - activeW - gap * (count - 1);
+  const restW = Math.round(clamp(free / Math.max(1, count - 1), 14, activeW * 0.2));
+  // turn each resting pair until its projected width roughly matches its slot
+  const restAngle = clamp((Math.acos(clamp(restW / activeW, 0, 1)) * 180) / Math.PI, 70, 84);
+  const height = Math.round(activeW * IMAGE_RATIO + 76);
+  return { activeW, restW, restAngle, height };
 }
 
-export function SneakerCarousel({ sneakers, activeIndex, onChange }: SneakerCarouselProps) {
+export function SneakerCarousel({ sneakers, activeIndex, selectedIndex, onSelect, onHover }: SneakerCarouselProps) {
   const count = sneakers.length;
   const reduceMotion = useReducedMotion() ?? false;
-  const isCompact = useMediaQuery('(max-width: 640px)');
-  const finePointer = useMediaQuery('(hover: hover) and (pointer: fine)');
-  const spacing = isCompact ? 96 : 80;
+  const stageRef = useRef<HTMLDivElement>(null);
+  const stageW = useElementWidth(stageRef);
+  const geometry = useMemo(() => shelfGeometry(stageW || 1200, count), [stageW, count]);
 
   const dragging = useRef(false);
-  const stageRef = useRef<HTMLDivElement>(null);
+  const lastSwitch = useRef(0);
+  const hovered = useRef<number | null>(null);
 
-  // subtle pointer tilt on the featured pair (desktop only)
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const tiltX = useSpring(rawX, { stiffness: 120, damping: 18 });
-  const tiltY = useSpring(rawY, { stiffness: 120, damping: 18 });
-
-  const go = useCallback(
-    (dir: 1 | -1) => onChange((activeIndex + dir + count) % count),
-    [activeIndex, count, onChange],
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      hovered.current = null;
+      onHover(null);
+      onSelect((selectedIndex + dir + count) % count);
+    },
+    [selectedIndex, count, onSelect, onHover],
   );
 
   const select = useCallback(
     (index: number) => {
       if (dragging.current) return;
-      onChange(index);
+      onSelect(index);
     },
-    [onChange],
+    [onSelect],
   );
 
-  // keyboard: ← / → anywhere on the page (unless typing)
+  // ← / → anywhere on the page (unless typing)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        go(-1);
+        step(-1);
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        go(1);
+        step(1);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go]);
+  }, [step]);
+
+  // Hover only reacts to real pointer movement, never to the shelf reflowing under a still cursor.
+  const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || dragging.current) return;
+    const slot = (e.target as HTMLElement).closest<HTMLElement>('[data-index]');
+    if (!slot) return;
+    const index = Number(slot.dataset.index);
+    if (index === hovered.current) return;
+    const now = performance.now();
+    if (now - lastSwitch.current < HOVER_DWELL_MS) return;
+    lastSwitch.current = now;
+    hovered.current = index;
+    onHover(index);
+  };
+
+  const handlePointerLeave = () => {
+    hovered.current = null;
+    onHover(null);
+  };
 
   const handleDragEnd = (_: unknown, info: PanInfo) => {
     const { offset, velocity } = info;
-    if (offset.x < -SWIPE_DISTANCE || velocity.x < -SWIPE_VELOCITY) go(1);
-    else if (offset.x > SWIPE_DISTANCE || velocity.x > SWIPE_VELOCITY) go(-1);
-    // let the click that ends a drag be ignored
+    if (offset.x < -SWIPE_DISTANCE || velocity.x < -SWIPE_VELOCITY) step(1);
+    else if (offset.x > SWIPE_DISTANCE || velocity.x > SWIPE_VELOCITY) step(-1);
     requestAnimationFrame(() => {
       dragging.current = false;
     });
-  };
-
-  const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (reduceMotion || !finePointer || !stageRef.current) return;
-    const r = stageRef.current.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    rawY.set(px * 10);
-    rawX.set(py * -6);
-  };
-
-  const resetTilt = () => {
-    rawX.set(0);
-    rawY.set(0);
   };
 
   if (count === 0) return null;
   const current = sneakers[activeIndex];
 
   return (
-    <div
-      className={styles.carousel}
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Sneaker collection"
-    >
-      <div
-        ref={stageRef}
-        className={styles.stage}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={resetTilt}
-      >
+    <div className={styles.carousel} role="region" aria-roledescription="carousel" aria-label="Sneaker collection">
+      <div ref={stageRef} className={styles.stage}>
         <motion.div
-          className={styles.track}
+          className={styles.shelf}
+          style={{ height: geometry.height }}
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.16}
+          dragElastic={0.12}
           dragMomentum={false}
           onDragStart={() => {
             dragging.current = true;
           }}
           onDragEnd={handleDragEnd}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
         >
           {sneakers.map((sneaker, i) => (
             <SneakerCard
               key={sneaker.id}
               sneaker={sneaker}
               index={i}
-              offset={circularOffset(i, activeIndex, count)}
-              spacing={spacing}
+              isActive={i === activeIndex}
+              geometry={geometry}
               reduceMotion={reduceMotion}
-              tiltX={tiltX}
-              tiltY={tiltY}
               onSelect={select}
             />
           ))}
         </motion.div>
 
-        {/* the display shelf — the sneaker equivalent of the garment rail */}
-        <div className={styles.shelf} aria-hidden="true">
+        {/* the display shelf: the sneaker equivalent of the garment rail */}
+        <div className={styles.ledge} aria-hidden="true">
           <span className={styles.bracket} />
           <span className={styles.bracket} />
         </div>
       </div>
 
+      <div className={styles.caption} aria-live="polite">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.p
+            key={current.id}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.25 }}
+          >
+            <em>{current.nickname}</em> <span>{current.model}</span>
+          </motion.p>
+        </AnimatePresence>
+      </div>
+
       <div className={styles.controls}>
-        <button
-          type="button"
-          className={styles.navButton}
-          onClick={() => go(-1)}
-          aria-label="Previous sneaker"
-        >
+        <button type="button" className={styles.navButton} onClick={() => step(-1)} aria-label="Previous sneaker">
           <ChevronLeft size={18} strokeWidth={1.5} />
         </button>
-
-        <p className={styles.counter} aria-live="polite">
+        <p className={styles.counter}>
           <span className="visually-hidden">
-            Showing {current.brand} {current.model}, {activeIndex + 1} of {count}
+            Pair {selectedIndex + 1} of {count}
           </span>
           <span aria-hidden="true">
             <strong>{pad(activeIndex + 1)}</strong>
@@ -163,13 +178,7 @@ export function SneakerCarousel({ sneakers, activeIndex, onChange }: SneakerCaro
             {pad(count)}
           </span>
         </p>
-
-        <button
-          type="button"
-          className={styles.navButton}
-          onClick={() => go(1)}
-          aria-label="Next sneaker"
-        >
+        <button type="button" className={styles.navButton} onClick={() => step(1)} aria-label="Next sneaker">
           <ChevronRight size={18} strokeWidth={1.5} />
         </button>
       </div>

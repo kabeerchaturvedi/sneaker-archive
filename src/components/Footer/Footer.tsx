@@ -13,7 +13,7 @@ export function Footer({ total, established, socialLinks }: FooterProps) {
   const ticker = ['Personal sneaker archive', pairs, `Est. ${established}`, 'Not for sale'];
 
   return (
-    <footer className={styles.footer} id="contact">
+    <footer className={styles.footer}>
       <div className={styles.marquee} aria-hidden="true">
         <div className={styles.marqueeTrack}>
           {[0, 1].map((copy) => (
@@ -31,7 +31,7 @@ export function Footer({ total, established, socialLinks }: FooterProps) {
         </div>
       </div>
 
-      <div className={styles.inner} id="about">
+      <div className={styles.inner}>
         <div>
           <p className={styles.brand}>
             Personal <em>Sneaker Archive</em>

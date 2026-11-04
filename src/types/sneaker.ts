@@ -15,7 +15,7 @@ export interface Sneaker {
   /** Release year. `null` while the entry is still a placeholder. */
   year: number | null;
   colourway: string;
-  /** Path relative to /public, e.g. "sneakers/my-pair.webp". Transparent, side-profile (lateral) shots work best. */
+  /** Bundled image URL (see `img()` in data/sneakers.ts). Transparent, side-profile (lateral) shots, toe pointing right. */
   image: string;
   /** Optional custom alt text. Falls back to "brand model — colourway". */
   imageAlt?: string;

@@ -1,11 +1,5 @@
 import styles from './Navbar.module.scss';
 
-const links = [
-  { label: 'Collection', href: '#collection' },
-  { label: 'About', href: '#about' },
-  { label: 'Contact', href: '#contact' },
-];
-
 export function Navbar() {
   return (
     <header className={styles.navbar}>
@@ -14,11 +8,9 @@ export function Navbar() {
           Sneaker <em>Archive</em>
         </a>
         <ul className={styles.links}>
-          {links.map((link) => (
-            <li key={link.href}>
-              <a href={link.href}>{link.label}</a>
-            </li>
-          ))}
+          <li>
+            <a href="#collection">Collection</a>
+          </li>
         </ul>
       </nav>
     </header>

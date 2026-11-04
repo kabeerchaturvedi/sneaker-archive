@@ -1,53 +1,83 @@
 .carousel {
-  --card-w: clamp(260px, 46vw, 620px);
-  margin-top: clamp(24px, 4vw, 48px);
+  margin-top: clamp(28px, 4.5vw, 56px);
 }
 
 .stage {
   position: relative;
-  // image ratio (304/600) + float headroom + shadow
-  height: calc(var(--card-w) * 0.507 + 72px);
-  overflow: hidden;
-  perspective: 1400px;
-  touch-action: pan-y;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  box-sizing: content-box;
 }
 
-.track {
-  position: absolute;
-  inset: 0 0 18px;
-  transform-style: preserve-3d;
+// Lay the pairs out as one tight row standing on the ledge.
+.shelf {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 6px;
+  touch-action: pan-y;
   cursor: grab;
 
   &:active {
     cursor: grabbing;
   }
+
+  @media (max-width: 640px) {
+    gap: 2px;
+  }
 }
 
-.shelf {
+.ledge {
   position: absolute;
-  left: 50%;
-  bottom: 22px;
-  width: min(1100px, calc(100% - 2 * var(--gutter)));
-  height: 1px;
-  transform: translateX(-50%);
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 30px;
+  height: 2px;
+  border-radius: 2px;
   background: linear-gradient(
-    90deg,
-    transparent,
-    var(--border) 8%,
-    var(--accent-soft) 50%,
-    var(--border) 92%,
-    transparent
+    180deg,
+    color-mix(in srgb, var(--accent-soft) 80%, #fff) 0%,
+    var(--accent) 100%
   );
+  box-shadow: 0 6px 14px rgba(32, 32, 32, 0.08);
   display: flex;
   justify-content: space-between;
-  padding: 0 8%;
+  padding: 0 6%;
   pointer-events: none;
 }
 
 .bracket {
-  width: 1px;
-  height: 10px;
-  background: var(--accent-soft);
+  width: 2px;
+  height: 14px;
+  margin-top: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--accent);
+}
+
+.caption {
+  position: relative;
+  height: 28px;
+  margin-top: 6px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+
+  em {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--text);
+    margin-right: 6px;
+  }
 }
 
 .controls {
@@ -55,7 +85,7 @@
   align-items: center;
   justify-content: center;
   gap: 28px;
-  margin-top: 18px;
+  margin-top: 14px;
 }
 
 .navButton {
@@ -68,8 +98,7 @@
   background: color-mix(in srgb, var(--bg) 70%, #fff);
   transition:
     border-color 0.3s var(--ease-out),
-    transform 0.3s var(--ease-out),
-    background-color 0.3s var(--ease-out);
+    transform 0.3s var(--ease-out);
 
   &:hover {
     border-color: var(--text);
@@ -107,10 +136,6 @@
 }
 
 @media (max-width: 640px) {
-  .carousel {
-    --card-w: min(78vw, 360px);
-  }
-
   .controls {
     gap: 20px;
   }
