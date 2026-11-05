@@ -1,0 +1,80 @@
+.wall {
+  --gap: clamp(12px, 1.8vw, 28px);
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 4vw, 48px);
+}
+
+.row {
+  position: relative;
+  // headroom for the name card above a lifted pair
+  padding-top: 78px;
+
+  .wall[data-touch] & {
+    padding-top: 12px;
+  }
+}
+
+.shoes {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--gap);
+  list-style: none;
+  margin: 0;
+  padding: 0 clamp(6px, 2.5%, 36px);
+}
+
+// ---------------------------------------------------------------
+// The wooden shelf: lit top surface, grained front edge, brackets
+// ---------------------------------------------------------------
+.plank {
+  position: relative;
+  height: 38px;
+  filter: drop-shadow(0 22px 18px rgba(60, 38, 18, 0.16)) drop-shadow(0 4px 4px rgba(60, 38, 18, 0.12));
+}
+
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 12px;
+  border-radius: 2px 2px 0 0;
+  background:
+    linear-gradient(180deg, rgba(255, 244, 228, 0.35), rgba(255, 244, 228, 0) 70%),
+    url('../../assets/textures/oak.webp') var(--grain-x, 0%) 30% / 2600px auto;
+  // the top surface catches more light than the edge
+  filter: brightness(1.1) saturate(0.85) contrast(0.9);
+}
+
+.face {
+  position: absolute;
+  inset: 12px 0 0;
+  border-radius: 0 0 2px 2px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0, rgba(0, 0, 0, 0) 4px, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.14) 100%),
+    url('../../assets/textures/oak.webp') calc(var(--grain-x, 0%) + 11%) 60% / 2600px auto;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 220, 0.25);
+  filter: saturate(0.85) contrast(0.88);
+}
+
+.bracket {
+  position: absolute;
+  top: 100%;
+  width: 8px;
+  height: 22px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, #2c2a27, #4a4641 50%, #2c2a27);
+
+  &:nth-of-type(3) {
+    left: 12%;
+  }
+
+  &:nth-of-type(4) {
+    right: 12%;
+  }
+}

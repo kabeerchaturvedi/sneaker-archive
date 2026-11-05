@@ -1,95 +1,88 @@
 import { memo } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import type { Sneaker } from '../../types/sneaker';
 import styles from './SneakerCard.module.scss';
 
-export interface ShelfGeometry {
-  /** Width of a pair when it is turned to face the viewer. */
-  activeW: number;
-  /** Width of a pair's slot when it is turned edge-on. */
-  restW: number;
-  /** How far a resting pair is turned away, in degrees. */
-  restAngle: number;
-  /** Height of the shelf area. */
-  height: number;
-}
-
 interface SneakerCardProps {
   sneaker: Sneaker;
-  index: number;
-  isActive: boolean;
-  geometry: ShelfGeometry;
-  reduceMotion: boolean;
-  onSelect: (index: number) => void;
+  /** Pointer or keyboard focus is on this pair. */
+  isHovered: boolean;
+  /** Another pair is hovered, so this one steps back. */
+  isDimmed: boolean;
+  /** This pair is currently enlarged; leave its spot empty on the shelf. */
+  isOpen: boolean;
+  /** Touch screens have no hover, so the name sits on the shelf edge instead. */
+  canHover: boolean;
+  onHover: (id: string | null) => void;
+  onOpen: (id: string) => void;
 }
 
-const SPRING = { type: 'spring', stiffness: 210, damping: 27, mass: 0.85 } as const;
-const QUICK = { duration: 0.2 } as const;
+const SPRING = { type: 'spring', stiffness: 260, damping: 24 } as const;
 
-const LIT = 'brightness(1) drop-shadow(0px 18px 18px rgba(32,32,32,0.16))';
-const SHADED = 'brightness(0.78) drop-shadow(0px 6px 6px rgba(32,32,32,0.08))';
-
-function SneakerCardBase({ sneaker, index, isActive, geometry, reduceMotion, onSelect }: SneakerCardProps) {
-  const { activeW, restW, restAngle, height } = geometry;
+function SneakerCardBase({ sneaker, isHovered, isDimmed, isOpen, canHover, onHover, onOpen }: SneakerCardProps) {
   const alt = sneaker.imageAlt ?? `${sneaker.brand} ${sneaker.model} — ${sneaker.colourway}`;
-  const transition = reduceMotion ? QUICK : SPRING;
 
   return (
-    <motion.button
-      type="button"
-      className={styles.slot}
-      data-index={index}
-      data-active={isActive || undefined}
-      initial={false}
-      animate={{ width: isActive ? activeW : restW }}
-      transition={transition}
-      style={{ height, zIndex: isActive ? 2 : 1 }}
-      onClick={() => onSelect(index)}
-      onFocus={() => onSelect(index)}
-      aria-current={isActive ? 'true' : undefined}
-      aria-label={`${sneaker.brand} ${sneaker.model}${isActive ? ', featured' : ''}`}
-    >
-      {/* the turn: edge-on at rest, facing the viewer when active */}
-      <motion.div
-        className={styles.turn}
-        style={{ width: activeW, marginLeft: -activeW / 2 }}
+    <li className={styles.item}>
+      <AnimatePresence>
+        {canHover && isHovered && !isOpen && (
+          <motion.div
+            className={styles.tag}
+            aria-hidden="true"
+            initial={{ opacity: 0, y: 8, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 4, scale: 0.98, transition: { duration: 0.12 } }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <em>{sneaker.nickname}</em>
+            <span>{sneaker.model}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <motion.button
+        type="button"
+        className={styles.shoe}
+        data-shoe={sneaker.id}
         initial={false}
-        animate={{
-          rotateY: isActive ? 0 : -restAngle,
-          scale: isActive ? 1 : 0.88,
-          y: isActive ? -12 : 0,
-        }}
-        transition={transition}
+        animate={{ y: isHovered && !isOpen ? -10 : 0, opacity: isDimmed ? 0.45 : 1 }}
+        transition={SPRING}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && onHover(sneaker.id)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && onHover(null)}
+        onFocus={() => onHover(sneaker.id)}
+        onBlur={() => onHover(null)}
+        onClick={() => onOpen(sneaker.id)}
+        aria-label={`${sneaker.nickname}, ${sneaker.brand} ${sneaker.model}. See how it styles`}
+        aria-haspopup="dialog"
       >
-        <motion.div
-          className={styles.float}
-          animate={isActive && !reduceMotion ? { y: [0, -6, 0] } : { y: 0 }}
-          transition={
-            isActive && !reduceMotion ? { duration: 4.6, repeat: Infinity, ease: 'easeInOut' } : QUICK
-          }
-        >
+        {isOpen ? (
+          <span className={styles.ghost} aria-hidden="true" />
+        ) : (
           <motion.img
+            layoutId={`shoe-${sneaker.id}`}
             src={sneaker.image}
             alt={alt}
             width={600}
             height={304}
             draggable={false}
             decoding="async"
-            initial={false}
-            animate={{ filter: isActive ? LIT : SHADED }}
-            transition={reduceMotion ? QUICK : { duration: 0.45 }}
           />
-        </motion.div>
-      </motion.div>
+        )}
+        <motion.span
+          className={styles.shadow}
+          aria-hidden="true"
+          initial={false}
+          animate={{ scaleX: isHovered ? 0.82 : 1, opacity: isOpen ? 0 : isHovered ? 0.32 : 0.6 }}
+          transition={SPRING}
+        />
+      </motion.button>
 
-      <motion.span
-        className={styles.shadow}
-        aria-hidden="true"
-        initial={false}
-        animate={{ width: isActive ? activeW * 0.78 : restW * 1.15, opacity: isActive ? 0.55 : 0.32 }}
-        transition={transition}
-      />
-    </motion.button>
+      {!canHover && (
+        <p className={styles.edgeLabel} aria-hidden="true">
+          {sneaker.nickname}
+        </p>
+      )}
+    </li>
   );
 }
 

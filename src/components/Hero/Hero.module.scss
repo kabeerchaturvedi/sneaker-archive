@@ -1,7 +1,7 @@
 .hero {
   max-width: var(--max);
   margin: 0 auto;
-  padding: clamp(32px, 6vw, 72px) 0 clamp(48px, 7vw, 96px);
+  padding: clamp(24px, 4.5vw, 56px) 0 clamp(64px, 8vw, 112px);
 }
 
 .heading {
@@ -13,14 +13,35 @@
   margin: 14px 0 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(44px, 8.4vw, 124px);
+  font-size: clamp(42px, 7vw, 108px);
   line-height: 0.95;
   letter-spacing: -0.02em;
   text-transform: uppercase;
+  text-wrap: balance;
 
   em {
     font-style: italic;
     text-transform: lowercase;
     color: var(--accent);
+  }
+}
+
+.hint {
+  margin: 18px 0 clamp(8px, 2vw, 24px);
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.touchHint {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .pointerHint {
+    display: none;
+  }
+
+  .touchHint {
+    display: inline;
   }
 }

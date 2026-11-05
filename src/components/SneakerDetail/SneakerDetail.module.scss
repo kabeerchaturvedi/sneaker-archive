@@ -1,0 +1,289 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--bg);
+  backdrop-filter: blur(14px) saturate(0.9);
+  -webkit-backdrop-filter: blur(14px) saturate(0.9);
+}
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  place-items: center;
+  padding: max(64px, env(safe-area-inset-top, 0px)) var(--gutter) 40px;
+}
+
+.close {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top, 0px));
+  right: max(18px, env(safe-area-inset-right, 0px));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #fbfaf7;
+  transition: border-color 0.3s var(--ease-out);
+
+  &:hover {
+    border-color: var(--text);
+  }
+}
+
+.grid {
+  width: 100%;
+  max-width: 1160px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+
+// ---------- left: the pair ----------
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.shoe {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  filter: drop-shadow(0 28px 26px rgba(32, 32, 32, 0.16));
+  user-select: none;
+}
+
+.spot {
+  display: block;
+  width: 70%;
+  max-width: 430px;
+  height: 22px;
+  margin: -6px 0 0 9%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(32, 32, 32, 0.32), rgba(32, 32, 32, 0) 70%);
+  filter: blur(6px);
+}
+
+.title {
+  margin-top: clamp(20px, 3vw, 36px);
+
+  h2 {
+    margin: 10px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  em {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(40px, 5.4vw, 76px);
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+  }
+
+  span {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+}
+
+.pager {
+  display: flex;
+  gap: 10px;
+  margin-top: 26px;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    transition:
+      border-color 0.3s var(--ease-out),
+      transform 0.3s var(--ease-out);
+
+    &:hover {
+      border-color: var(--text);
+      transform: translateY(-2px);
+    }
+  }
+}
+
+// ---------- right: how it styles ----------
+.looks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.tabs {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fbfaf7;
+}
+
+.tab {
+  position: relative;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  transition: color 0.25s var(--ease-out);
+
+  &[aria-selected='true'] {
+    color: var(--bg);
+  }
+
+  &:not([aria-selected='true']):hover {
+    color: var(--text);
+  }
+}
+
+.pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--text);
+}
+
+.tabLabel {
+  position: relative;
+}
+
+.frame {
+  position: relative;
+  height: min(62vh, 560px);
+  aspect-ratio: 3 / 4;
+  max-width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg-deep);
+  box-shadow: 0 30px 60px -30px rgba(32, 32, 32, 0.25);
+}
+
+.frameInner {
+  position: absolute;
+  inset: 0;
+
+  > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 28px 24px 34px;
+  text-align: center;
+  // tailor's chalk lines: a frame waiting for its photo
+  background:
+    repeating-linear-gradient(135deg, rgba(32, 32, 32, 0.035) 0 1px, transparent 1px 14px),
+    linear-gradient(180deg, var(--bg-deep), color-mix(in srgb, var(--bg-deep) 80%, var(--accent-soft)));
+}
+
+.placeholderLabel {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+
+  em {
+    font-family: var(--font-display);
+    font-size: 26px;
+    color: var(--text);
+    display: block;
+    margin-bottom: 2px;
+  }
+}
+
+.placeholderHint {
+  margin: 6px 0 auto;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.placeholderShoe {
+  width: 62%;
+  opacity: 0.9;
+  filter: drop-shadow(0 12px 10px rgba(32, 32, 32, 0.12));
+}
+
+@media (max-width: 860px) {
+  .layer {
+    place-items: start center;
+    padding-top: 76px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .stage {
+    align-items: center;
+    text-align: center;
+  }
+
+  .shoe {
+    max-width: 440px;
+  }
+
+  .spot {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .title h2 {
+    align-items: center;
+  }
+
+  .pager {
+    justify-content: center;
+  }
+
+  .frame {
+    height: auto;
+    width: min(100%, 420px);
+  }
+}
+
+@media (max-width: 420px) {
+  .tab {
+    padding: 9px 13px;
+    letter-spacing: 0.12em;
+  }
+}
