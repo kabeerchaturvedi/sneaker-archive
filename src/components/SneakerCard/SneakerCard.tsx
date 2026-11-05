@@ -22,7 +22,7 @@ interface SneakerCardProps {
 const SPRING = { type: 'spring', stiffness: 260, damping: 24 } as const;
 
 /** Each pair is set down on the shelf when the shelf scrolls into view. */
-export const placeOnShelf: Variants = {
+const placeOnShelf: Variants = {
   hidden: { opacity: 0, y: -46, rotate: -2 },
   show: { opacity: 1, y: 0, rotate: 0, transition: { type: 'spring', stiffness: 230, damping: 21 } },
 };

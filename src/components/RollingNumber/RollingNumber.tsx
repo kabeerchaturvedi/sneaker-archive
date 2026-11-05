@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import styles from './RollingNumber.module.scss';
 
@@ -21,12 +21,12 @@ const roll: Variants = {
 
 /** An odometer: each digit rolls up when the value rises and down when it falls. Decorative — pair it with readable text. */
 export function RollingNumber({ value, digits = 2, className }: RollingNumberProps) {
-  const prev = useRef(value);
-  const dir = value >= prev.current ? 1 : -1;
-
-  useEffect(() => {
-    prev.current = value;
-  }, [value]);
+  const [last, setLast] = useState(value);
+  const [dir, setDir] = useState(1);
+  if (value !== last) {
+    setDir(value > last ? 1 : -1);
+    setLast(value);
+  }
 
   const chars = Array.from(String(value).padStart(digits, '0'));
 

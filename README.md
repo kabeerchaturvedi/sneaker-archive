@@ -1,66 +1,100 @@
 # The Sneaker Archive
 
-A personal sneaker gallery built with React, TypeScript, Vite, Framer Motion, SCSS and Lucide.
+A personal sneaker gallery. Five pairs stand on an oak shelf; hover a pair to see its name, click it to enlarge it and see how it styles with jeans, trousers or shorts.
 
-## Run it
+Built with React, TypeScript, Vite, Framer Motion, SCSS modules and Lucide icons.
+
+## Run it locally
+
+Requires Node 20 or newer.
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # type-checks, then builds to dist/
 npm run preview  # serves the production build
+npm run lint
 ```
 
-## Deploy to Vercel
+## Put it on GitHub
 
-Push to GitHub, import the repo in Vercel, and keep the defaults (framework: Vite, output: `dist`). `vercel.json` already sets these.
+```bash
+# create an empty repo on github.com first (no README or .gitignore), then:
+git remote add origin https://github.com/<your-username>/the-sneaker-archive.git
+git branch -M main
+git push -u origin main
+```
 
-## Add a pair
+## Deploy
 
-1. Export a **transparent, side-profile (lateral) photo** with the toe pointing right. About 1200px wide WebP works best. Keep every pair at the same scale and lighting.
-2. Put it in `src/assets/sneakers/`.
-3. Add an entry to `src/data/sneakers.ts` with `image: img('your-file.webp')`. The order of the array is the order on the shelf.
+**Vercel (recommended):** import the GitHub repo at vercel.com/new and keep the defaults. `vercel.json` already sets the framework (Vite), build command and output folder (`dist`).
+
+**Netlify:** build command `npm run build`, publish directory `dist`.
+
+**GitHub Pages:** works as is, because `vite.config.ts` uses a relative `base`. Build, then publish the `dist/` folder (for example with the `actions/deploy-pages` workflow).
+
+## Add or replace a pair
+
+1. Put a transparent side-profile photo (toe pointing right, about 1200px wide, WebP or PNG) in `src/assets/sneakers/`.
+2. Put its styled photos (worn with jeans, trousers and shorts; portrait 3:4) in `src/assets/looks/`.
+3. Edit `src/data/sneakers.ts`. The order of the array is the order on the shelf.
 
 ```ts
 {
-  id: 'nike-dunk-low-panda',          // unique, stable
+  id: 'nike-dunk-low-panda',            // unique and stable
   brand: 'Nike',
   model: 'Dunk Low',
   nickname: 'Panda',
   year: 2021,
   colourway: 'White / Black',
-  image: img('nike-dunk-low-panda.webp'),
+  image: img('sneakers/nike-dunk-low-panda.webp'),
   category: 'Lifestyle',
   description: 'Your story for this pair.',
+  looks: {
+    jeans: img('looks/dunk-panda-jeans.webp'),
+    trousers: img('looks/dunk-panda-trousers.webp'),
+    shorts: img('looks/dunk-panda-shorts.webp'),
+  },
 }
 ```
 
-Entries 02–07 are placeholders (tonal variants of the Yeezy photo). Replace or delete them. Social links and the established year live in the same file.
+Any look without a photo shows a "Styled photo coming soon" frame. Pairs 02–05 are placeholders (recoloured copies of the Yeezy photo); replace or delete them.
 
-## How the shelf works
+## How it works
 
-Modelled on a clothing-rack portfolio: every pair is on the shelf at once.
+| Piece | File |
+| --- | --- |
+| Shelf layout, wall light, "View" cursor chip, scroll entrances | `components/ShoeShelf` |
+| A pair on the shelf: hover lift and tilt, name card | `components/SneakerCard` |
+| Enlarged view: background reveal, float, spotlight, slides between pairs, looks | `components/SneakerDetail` |
+| Open / move / close choreography | `components/Hero/Hero.tsx` |
+| Letter-by-letter and word-by-word reveals | `components/SplitText` |
+| Odometer counters | `components/RollingNumber` |
+| Magnetic links and buttons | `components/Magnetic` |
+| Parallax dot grid | `components/BackgroundGrid` |
+| Pointer tilt and spotlight values | `hooks/usePointerTilt.ts` |
 
-- At rest each pair is turned edge-on (`rotateY` ≈ 70–84°), so it shows as a narrow sliver.
-- The pair under the cursor (or the selected one) turns to face the viewer while its slot widens, so the neighbours slide apart.
-- `shelfGeometry()` in `SneakerCarousel.tsx` sizes the featured pair and the slivers to fit the screen and the collection size. Add pairs and the slivers get thinner.
-- Hover only reacts to real pointer movement plus a 90ms dwell, so the shelf reflowing under a still cursor never causes flicker. The detail panel follows after a 180ms pause.
-- `Hero` owns `selectedIndex` and `hoveredIndex`; the active pair is `hovered ?? selected`.
-- Input: hover, click/tap, ← / → keys (wrap around), prev/next buttons, mouse drag and touch swipe.
-- `prefers-reduced-motion` turns off the float and marquee and shortens transitions.
+**The shelf-to-detail flight.** A pair's shelf image and its enlarged image share a Framer Motion `layoutId`, so the shoe flies between them. That link is switched off while you move between pairs, so they slide sideways instead of flying up from the shelf. Before closing, `Hero` switches the link back on for the pair on view, waits a frame, then closes, so whichever pair you ended on flies back to its own spot.
 
-`INLINE_ASSETS=1 npm run build` inlines the images into the bundle (used for the single-file preview).
+**Performance.** Pointer-driven effects run on motion values, so moving the mouse never re-renders React. Nothing animates continuously on the page: the float runs only while the enlarged view is open.
+
+**Accessibility.** Every pair is a button with a descriptive label. The enlarged view is a modal dialog: focus moves into it and is trapped there, Esc closes it, ← / → move between pairs, and focus returns to the pair on close. Split text keeps a plain copy for screen readers. With reduced motion turned on, the float, tilt, parallax and wipes are off and transitions become short fades.
+
+**Touch.** No hover effects; names are lettered onto the shelf, shelves hold two or three pairs, and you swipe to move between pairs in the enlarged view.
 
 ## Structure
 
 ```
 src/
-  components/  Navbar, Hero, SneakerCarousel, SneakerCard, SneakerInfo, Footer
-  data/        sneakers.ts
-  hooks/       useElementWidth.ts, useDebouncedValue.ts
-  assets/      sneakers/ (pair images)
-  types/       sneaker.ts
-  styles/      global.scss
+  assets/       sneakers/ (pair photos), looks/ (styled photos), textures/ (oak)
+  components/   BackgroundGrid, Hero, Magnetic, Navbar, RollingNumber,
+                ShoeShelf, SneakerCard, SneakerDetail, SplitText
+  data/         sneakers.ts
+  hooks/        useMediaQuery.ts, usePointerTilt.ts
+  styles/       global.scss
+  types/        sneaker.ts
   App.tsx
   main.tsx
 ```
+
+`INLINE_ASSETS=1 npm run build` inlines all images into the bundle (handy for single-file previews; not needed for deployment).

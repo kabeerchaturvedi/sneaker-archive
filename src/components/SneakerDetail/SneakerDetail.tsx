@@ -85,7 +85,17 @@ const fade: Variants = {
 export function SneakerDetail({ sneakers, openId, linked, direction, origin, onClose, onNavigate }: SneakerDetailProps) {
   const reduce = useReducedMotion() ?? false;
   const [look, setLook] = useState<LookKey>('jeans');
-  const [lookDir, setLookDir] = useState<1 | -1>(1);
+  /** Which side the next look wipes in from. */
+  const [frameDir, setFrameDir] = useState<1 | -1>(1);
+  /** Info arrives in sequence on open; after the first move, changes are quicker. */
+  const [hasMoved, setHasMoved] = useState(false);
+  const [shownId, setShownId] = useState(openId);
+  if (openId !== shownId) {
+    // React's pattern for responding to a prop change during render
+    setShownId(openId);
+    setHasMoved(true);
+    setFrameDir(direction === -1 ? -1 : 1);
+  }
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const tilt = usePointerTilt({ max: 9 });
@@ -94,22 +104,11 @@ export function SneakerDetail({ sneakers, openId, linked, direction, origin, onC
   const sneaker = sneakers[index];
   const count = sneakers.length;
 
-  // info arrives in sequence on open; after that, changes are quicker
-  const firstId = useRef(openId);
-  const hasMoved = useRef(false);
-  if (openId !== firstId.current) hasMoved.current = true;
-  const t0 = hasMoved.current ? 0.12 : 0.45;
-
-  // a look wipes in from the side you moved towards
-  const lastId = useRef(openId);
-  const frameDir = lastId.current !== openId ? (direction === 0 ? 1 : direction) : lookDir;
-  useEffect(() => {
-    lastId.current = openId;
-  }, [openId]);
+  const t0 = hasMoved ? 0.12 : 0.45;
 
   const chooseLook = (key: LookKey) => {
     if (key === look) return;
-    setLookDir(LOOKS.indexOf(key) > LOOKS.indexOf(look) ? 1 : -1);
+    setFrameDir(LOOKS.indexOf(key) > LOOKS.indexOf(look) ? 1 : -1);
     setLook(key);
   };
 

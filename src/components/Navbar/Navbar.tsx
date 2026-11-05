@@ -12,19 +12,17 @@ interface NavbarProps {
 export function Navbar({ count }: NavbarProps) {
   const reduce = useReducedMotion();
   // count up from zero once the page has settled
-  const [shown, setShown] = useState(reduce ? count : 0);
+  const [counted, setCounted] = useState(0);
+  const shown = reduce ? count : counted;
 
   useEffect(() => {
-    if (reduce) {
-      setShown(count);
-      return;
-    }
+    if (reduce) return;
     let n = 0;
     let interval: number | undefined;
     const start = window.setTimeout(() => {
       interval = window.setInterval(() => {
         n += 1;
-        setShown(Math.min(n, count));
+        setCounted(Math.min(n, count));
         if (n >= count) window.clearInterval(interval);
       }, 110);
     }, 1100);

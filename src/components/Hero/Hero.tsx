@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import type { Sneaker } from '../../types/sneaker';
@@ -34,7 +34,9 @@ export function Hero({ sneakers }: HeroProps) {
   const [origin, setOrigin] = useState<Point>({ x: 0, y: 0 });
 
   const openRef = useRef(openId);
-  openRef.current = openId;
+  useLayoutEffect(() => {
+    openRef.current = openId;
+  }, [openId]);
   const busy = useRef(false);
   const returnTo = useRef<string | null>(null);
 
