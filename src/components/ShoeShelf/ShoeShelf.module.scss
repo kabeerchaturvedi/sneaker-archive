@@ -78,3 +78,41 @@
     right: 12%;
   }
 }
+
+// ---------------------------------------------------------------
+// Pointer feedback: a soft light on the wall and a small "View" chip
+// ---------------------------------------------------------------
+.wall {
+  position: relative;
+}
+
+.light {
+  // full-viewport and behind all content, like the wall grid: it can never cover text or show an edge
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.row {
+  z-index: 1;
+}
+
+.chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  // sit just below-right of the arrow so it never covers what you point at
+  margin: 18px 0 0 14px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  pointer-events: none;
+  white-space: nowrap;
+}

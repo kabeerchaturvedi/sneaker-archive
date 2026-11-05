@@ -1,0 +1,10 @@
+.grid {
+  position: fixed;
+  // taller than the viewport so the slow drift never shows an edge
+  inset: 0 0 -60vh;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(32, 32, 32, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  will-change: transform;
+}

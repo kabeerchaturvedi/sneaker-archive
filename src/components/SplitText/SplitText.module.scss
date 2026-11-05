@@ -1,0 +1,23 @@
+.split {
+  display: inline;
+}
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+// each unit is clipped by its own box, so it appears to rise from a baseline
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  // room for ascenders and descenders without changing the line box
+  padding: 0.1em 0 0.14em;
+  margin: -0.1em 0 -0.14em;
+}
+
+.unit {
+  display: inline-block;
+  will-change: transform;
+}
