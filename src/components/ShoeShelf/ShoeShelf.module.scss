@@ -96,6 +96,11 @@
 
 .row {
   z-index: 1;
+
+  // the shelf a pair is being carried from stays above the others
+  &[data-lifted] {
+    z-index: 3;
+  }
 }
 
 .chip {

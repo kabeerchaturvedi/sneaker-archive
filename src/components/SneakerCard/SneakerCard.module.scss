@@ -4,6 +4,77 @@
   min-width: 0;
   // soles rest on the plank's top surface, not on its front edge
   margin-bottom: -9px;
+
+  // a pair being carried rides above its neighbours
+  &[data-dragging] {
+    z-index: 6;
+  }
+}
+
+// the layer that moves when a pair is dragged; it is the same size as the spot it came from
+.lift {
+  position: relative;
+}
+
+// a dashed outline marking the spot a dragged pair would take
+.dropMark {
+  position: absolute;
+  inset: -4px -4px -14px;
+  border: 1px dashed var(--accent);
+  border-radius: 10px;
+  opacity: 0;
+  scale: 0.97;
+  transition:
+    opacity 0.3s var(--ease-out),
+    scale 0.3s var(--ease-out);
+  pointer-events: none;
+
+  .item[data-drop] & {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+// the handle for rearranging; hidden until the pair is hovered or focused, always present on touch
+.grip {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--text-2);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border: 1px solid var(--border);
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  transition:
+    opacity 0.35s var(--ease-out),
+    color 0.2s var(--ease-out);
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  .item:hover &,
+  .item:focus-within &,
+  .item[data-dragging] &,
+  .item[data-touch] & {
+    opacity: 1;
+  }
+
+  .item[data-dragging] & {
+    cursor: grabbing;
+  }
 }
 
 .shoe {
@@ -89,6 +160,14 @@
     border-right: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
   }
+}
+
+.tagBrand {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .tagName {
