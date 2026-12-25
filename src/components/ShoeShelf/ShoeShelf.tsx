@@ -84,7 +84,7 @@ export function ShoeShelf({ sneakers, openId, onOpen, onMove, onStep }: ShoeShel
   const slx = useSpring(lx, { stiffness: 70, damping: 20 });
   const sly = useSpring(ly, { stiffness: 70, damping: 20 });
   const lightOn = useSpring(0, { stiffness: 80, damping: 22 });
-  const light = useMotionTemplate`radial-gradient(560px circle at ${slx}px ${sly}px, rgba(255, 252, 245, 0.95), rgba(255, 252, 245, 0) 62%)`;
+  const light = useMotionTemplate`radial-gradient(560px circle at ${slx}px ${sly}px, rgba(var(--glow), var(--glow-a)), rgba(var(--glow), 0) 62%)`;
 
   const cx = useMotionValue(0);
   const cy = useMotionValue(0);

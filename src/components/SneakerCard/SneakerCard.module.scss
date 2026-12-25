@@ -91,13 +91,13 @@
     height: auto;
     user-select: none;
     -webkit-user-drag: none;
-    filter: drop-shadow(0 10px 10px rgba(32, 32, 32, 0.12)) brightness(1);
+    filter: drop-shadow(0 10px 10px var(--shoe-shadow)) brightness(1);
     transition: filter 0.45s var(--ease-out);
   }
 
   // the lifted pair catches a touch more light
   &[data-hovered] img {
-    filter: drop-shadow(0 22px 18px rgba(32, 32, 32, 0.16)) brightness(1.05) contrast(1.03);
+    filter: drop-shadow(0 22px 18px var(--shoe-shadow-lift)) brightness(1.05) contrast(1.03);
   }
 
   &:focus-visible {
@@ -141,7 +141,7 @@
   gap: 2px;
   padding: 9px 14px 10px;
   white-space: nowrap;
-  background: #fbfaf7;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 3px;
   box-shadow: 0 10px 24px rgba(32, 32, 32, 0.1);

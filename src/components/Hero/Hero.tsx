@@ -1,12 +1,13 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { Shuffle } from 'lucide-react';
+import { Moon, Shuffle, Sun } from 'lucide-react';
 import type { Sneaker } from '../../types/sneaker';
 import { ShoeShelf } from '../ShoeShelf/ShoeShelf';
 import { SneakerDetail, type Point } from '../SneakerDetail/SneakerDetail';
 import { SplitText } from '../SplitText/SplitText';
 import { useShelfOrder } from '../../hooks/useShelfOrder';
+import { useLightMode } from '../../hooks/useLightMode';
 import styles from './Hero.module.scss';
 
 interface HeroProps {
@@ -28,6 +29,7 @@ export function Hero({ sneakers: collection }: HeroProps) {
   const reduce = useReducedMotion();
   // the shelf shows the visitor's arrangement; the enlarged view steps through pairs in the same order
   const { ordered: sneakers, move, step, shuffle } = useShelfOrder(collection);
+  const { mode: light, toggle: toggleLight } = useLightMode();
   const [announcement, setAnnouncement] = useState('');
   const announce = useCallback(
     (id: string, index: number) => {
@@ -142,6 +144,10 @@ export function Hero({ sneakers: collection }: HeroProps) {
         <button type="button" className={styles.shuffle} onClick={handleShuffle} disabled={sneakers.length < 2}>
           <Shuffle size={14} strokeWidth={2} aria-hidden="true" />
           Mix it up
+        </button>
+        <button type="button" className={styles.shuffle} onClick={toggleLight} aria-pressed={light === 'lamp'}>
+          {light === 'lamp' ? <Moon size={14} strokeWidth={2} aria-hidden="true" /> : <Sun size={14} strokeWidth={2} aria-hidden="true" />}
+          {light === 'lamp' ? 'Lamp light' : 'Daylight'}
         </button>
       </div>
       <p className="visually-hidden" role="status" aria-live="polite">
