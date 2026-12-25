@@ -188,6 +188,34 @@
   background: var(--border);
 }
 
+.specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin: 18px 0 0;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  dt {
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+}
+
 .nick {
   display: block;
   font-family: var(--font-display);
@@ -386,6 +414,10 @@
   }
 
   .meta {
+    justify-content: center;
+  }
+
+  .specs {
     justify-content: center;
   }
 

@@ -317,6 +317,27 @@ export function SneakerDetail({ sneakers, openId, linked, direction, origin, onC
                   <SplitText key={`model-${sneaker.id}`} className={styles.model} text={sneaker.model} by="word" delay={t0 + 0.3} />
                 </AnimatePresence>
               </h2>
+              {(sneaker.styleCode || sneaker.released || sneaker.year) && (
+                <motion.dl
+                  key={`specs-${sneaker.id}`}
+                  className={styles.specs}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0, transition: { delay: t0 + 0.5, duration: 0.5, ease: EASE } }}
+                >
+                  {sneaker.styleCode && (
+                    <div>
+                      <dt>Style code</dt>
+                      <dd>{sneaker.styleCode}</dd>
+                    </div>
+                  )}
+                  {(sneaker.released || sneaker.year) && (
+                    <div>
+                      <dt>Released</dt>
+                      <dd>{sneaker.released ?? sneaker.year}</dd>
+                    </div>
+                  )}
+                </motion.dl>
+              )}
             </motion.div>
 
             <motion.div
