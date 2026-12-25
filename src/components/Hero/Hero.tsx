@@ -1,10 +1,13 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { Moon, Shuffle, Sun } from 'lucide-react';
 import type { Sneaker } from '../../types/sneaker';
 import { ShoeShelf } from '../ShoeShelf/ShoeShelf';
 import { SneakerDetail, type Point } from '../SneakerDetail/SneakerDetail';
 import { SplitText } from '../SplitText/SplitText';
+import { useShelfOrder } from '../../hooks/useShelfOrder';
+import { useLightMode } from '../../hooks/useLightMode';
 import styles from './Hero.module.scss';
 
 interface HeroProps {
@@ -22,8 +25,26 @@ function shelfSpot(id: string): Point {
 
 const nextFrame = (fn: () => void) => requestAnimationFrame(() => requestAnimationFrame(fn));
 
-export function Hero({ sneakers }: HeroProps) {
+export function Hero({ sneakers: collection }: HeroProps) {
   const reduce = useReducedMotion();
+  // the shelf shows the visitor's arrangement; the enlarged view steps through pairs in the same order
+  const { ordered: sneakers, move, step, shuffle } = useShelfOrder(collection);
+  const { mode: light, toggle: toggleLight } = useLightMode();
+  const [announcement, setAnnouncement] = useState('');
+  const announce = useCallback(
+    (id: string, index: number) => {
+      const s = collection.find((c) => c.id === id);
+      if (s && index >= 0) setAnnouncement(`${s.nickname} moved to spot ${index + 1} of ${collection.length}`);
+    },
+    [collection],
+  );
+  const handleMove = useCallback((id: string, toId: string) => announce(id, move(id, toId)), [announce, move]);
+  const handleStep = useCallback((id: string, dir: 1 | -1) => announce(id, step(id, dir)), [announce, step]);
+  const handleShuffle = useCallback(() => {
+    shuffle();
+    setAnnouncement('Shelf shuffled');
+  }, [shuffle]);
+
   const [openId, setOpenId] = useState<string | null>(null);
   /**
    * Whether the enlarged pair is linked to its shelf spot (shared-element flight).
@@ -114,12 +135,26 @@ export function Hero({ sneakers }: HeroProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.95, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className={styles.pointerHint}>Hover to meet a pair. Click to see how it styles.</span>
-          <span className={styles.touchHint}>Tap a pair to see how it styles.</span>
+          <span className={styles.pointerHint}>Click a pair to see how it styles. Drag the grip to give it a new spot.</span>
+          <span className={styles.touchHint}>Tap a pair to see how it styles. Use the grip to rearrange.</span>
         </motion.p>
       </motion.div>
 
-      <ShoeShelf sneakers={sneakers} openId={openId} onOpen={open} />
+      <div className={styles.toolbar}>
+        <button type="button" className={styles.shuffle} onClick={handleShuffle} disabled={sneakers.length < 2}>
+          <Shuffle size={14} strokeWidth={2} aria-hidden="true" />
+          Mix it up
+        </button>
+        <button type="button" className={styles.shuffle} onClick={toggleLight} aria-pressed={light === 'lamp'}>
+          {light === 'lamp' ? <Moon size={14} strokeWidth={2} aria-hidden="true" /> : <Sun size={14} strokeWidth={2} aria-hidden="true" />}
+          {light === 'lamp' ? 'Lamp light' : 'Daylight'}
+        </button>
+      </div>
+      <p className="visually-hidden" role="status" aria-live="polite">
+        {announcement}
+      </p>
+
+      <ShoeShelf sneakers={sneakers} openId={openId} onOpen={open} onMove={handleMove} onStep={handleStep} />
 
       <AnimatePresence onExitComplete={restoreFocus}>
         {openId && (

@@ -37,6 +37,11 @@
   position: relative;
   height: 38px;
   filter: drop-shadow(0 22px 18px rgba(60, 38, 18, 0.16)) drop-shadow(0 4px 4px rgba(60, 38, 18, 0.12));
+
+  // in lamp light the oak sits in shadow
+  :global(:root[data-light='lamp']) & {
+    filter: brightness(0.5) saturate(0.85) drop-shadow(0 22px 18px rgba(0, 0, 0, 0.5));
+  }
 }
 
 .top {
@@ -96,6 +101,11 @@
 
 .row {
   z-index: 1;
+
+  // the shelf a pair is being carried from stays above the others
+  &[data-lifted] {
+    z-index: 3;
+  }
 }
 
 .chip {

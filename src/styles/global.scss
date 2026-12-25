@@ -17,6 +17,45 @@
   --max: 1440px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  // surfaces that change with the light (see the lamp-light block below)
+  --card: #fbfaf7;
+  --dot: rgba(32, 32, 32, 0.07);
+  --wash: rgba(255, 253, 248, 0.9);
+  --ghost: rgba(32, 32, 32, 0.045);
+  --stripe: rgba(32, 32, 32, 0.035);
+  --glow: 255, 252, 245; // RGB of the light that follows the pointer
+  --glow-a: 0.95;
+  --spot-core: rgba(255, 253, 248, 1); // the spotlight behind an enlarged pair
+  --spot-mid: rgba(255, 253, 248, 0.55);
+  --spot-edge: rgba(255, 253, 248, 0);
+  --shoe-shadow: rgba(32, 32, 32, 0.12);
+  --shoe-shadow-lift: rgba(32, 32, 32, 0.16);
+  color-scheme: light;
+}
+
+// Lamp light: the same wall in the evening, lit by a warm lamp instead of daylight.
+:root[data-light='lamp'] {
+  --bg: #1b1916;
+  --bg-deep: #13110f;
+  --text: #f2ede4;
+  --text-2: #a79f92;
+  --border: #3a362f;
+  --accent: #c9b88f;
+  --accent-soft: #5b5243;
+  --card: #26231f;
+  --dot: rgba(255, 236, 205, 0.06);
+  --wash: rgba(255, 186, 110, 0.13);
+  --ghost: rgba(255, 236, 205, 0.05);
+  --stripe: rgba(255, 236, 205, 0.035);
+  --glow: 255, 186, 110;
+  --glow-a: 0.3;
+  --spot-core: rgba(255, 186, 110, 0.3);
+  --spot-mid: rgba(255, 186, 110, 0.12);
+  --spot-edge: rgba(255, 186, 110, 0);
+  --shoe-shadow: rgba(0, 0, 0, 0.5);
+  --shoe-shadow-lift: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
 }
 
 *,
@@ -41,6 +80,15 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  transition:
+    background-color 0.7s var(--ease-out),
+    color 0.7s var(--ease-out);
+}
+
+// a lamp's pool of warm light on the wall, even before the pointer moves
+:root[data-light='lamp'] body {
+  background-image: radial-gradient(70% 55% at 50% 36%, rgba(255, 186, 110, 0.1), rgba(255, 186, 110, 0) 70%);
+  background-attachment: fixed;
 }
 
 img {

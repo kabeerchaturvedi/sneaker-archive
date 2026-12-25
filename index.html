@@ -13,6 +13,12 @@
       rel="stylesheet"
     />
     <title>The Sneaker Archive</title>
+    <script>
+      // apply the saved light before the page paints, so lamp light doesn't flash daylight first
+      try {
+        if (localStorage.getItem('sneaker-archive:light') === 'lamp') document.documentElement.dataset.light = 'lamp';
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

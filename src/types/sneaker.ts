@@ -19,6 +19,10 @@ export interface Sneaker {
   /** Release year. `null` while the entry is still a placeholder. */
   year: number | null;
   colourway: string;
+  /** Manufacturer style code, e.g. "555088-134". Shown in the enlarged view when set. */
+  styleCode?: string;
+  /** Release date as you'd say it, e.g. "March 2021". Falls back to `year` when not set. */
+  released?: string;
   /** Bundled image URL (see `img()` in data/sneakers.ts). Transparent side profile, toe pointing right. */
   image: string;
   /** Optional custom alt text. Falls back to "brand model — colourway". */

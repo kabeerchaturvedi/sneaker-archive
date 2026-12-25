@@ -148,7 +148,7 @@ export function SneakerDetail({ sneakers, openId, linked, direction, origin, onC
   // spotlight follows the pointer; the floor shadow slides away from the light
   const lightX = useTransform(tilt.px, (v) => v * 100);
   const lightY = useTransform(tilt.py, (v) => v * 100);
-  const spotlight = useMotionTemplate`radial-gradient(circle at ${lightX}% ${lightY}%, rgba(255, 253, 248, 1) 0%, rgba(255, 253, 248, 0.55) 22%, rgba(255, 253, 248, 0) 56%)`;
+  const spotlight = useMotionTemplate`radial-gradient(circle at ${lightX}% ${lightY}%, var(--spot-core) 0%, var(--spot-mid) 22%, var(--spot-edge) 56%)`;
   const shadowX = useTransform(tilt.px, [0, 1], [34, -34]);
 
   if (!sneaker) return null;
@@ -317,6 +317,27 @@ export function SneakerDetail({ sneakers, openId, linked, direction, origin, onC
                   <SplitText key={`model-${sneaker.id}`} className={styles.model} text={sneaker.model} by="word" delay={t0 + 0.3} />
                 </AnimatePresence>
               </h2>
+              {(sneaker.styleCode || sneaker.released || sneaker.year) && (
+                <motion.dl
+                  key={`specs-${sneaker.id}`}
+                  className={styles.specs}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0, transition: { delay: t0 + 0.5, duration: 0.5, ease: EASE } }}
+                >
+                  {sneaker.styleCode && (
+                    <div>
+                      <dt>Style code</dt>
+                      <dd>{sneaker.styleCode}</dd>
+                    </div>
+                  )}
+                  {(sneaker.released || sneaker.year) && (
+                    <div>
+                      <dt>Released</dt>
+                      <dd>{sneaker.released ?? sneaker.year}</dd>
+                    </div>
+                  )}
+                </motion.dl>
+              )}
             </motion.div>
 
             <motion.div
