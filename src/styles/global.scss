@@ -31,6 +31,17 @@
   --spot-edge: rgba(255, 253, 248, 0);
   --shoe-shadow: rgba(32, 32, 32, 0.12);
   --shoe-shadow-lift: rgba(32, 32, 32, 0.16);
+
+  // display boxes (the clear cases the shoes sit in)
+  --box-frame: rgba(255, 255, 255, 0.92);
+  --box-frame-hover: #ffffff;
+  --box-fill: linear-gradient(158deg, rgba(255, 255, 255, 0.52), rgba(225, 229, 234, 0.26) 60%, rgba(210, 215, 221, 0.3));
+  --box-floor: rgba(120, 130, 140, 0.16);
+  --box-handle: rgba(120, 130, 140, 0.45);
+  --box-sheen: rgba(255, 255, 255, 0.55);
+  --box-shadow: 0 14px 30px rgba(45, 48, 56, 0.1), 0 2px 6px rgba(45, 48, 56, 0.06);
+  --box-inset: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -22px 34px rgba(120, 130, 140, 0.09);
+  --pov-frame: #efece6;
   color-scheme: light;
 }
 
@@ -55,6 +66,17 @@
   --spot-edge: rgba(255, 186, 110, 0);
   --shoe-shadow: rgba(0, 0, 0, 0.5);
   --shoe-shadow-lift: rgba(0, 0, 0, 0.6);
+
+  // smoked display boxes for the evening
+  --box-frame: rgba(86, 80, 71, 0.9);
+  --box-frame-hover: rgba(201, 184, 143, 0.75);
+  --box-fill: linear-gradient(158deg, rgba(64, 59, 52, 0.52), rgba(30, 28, 25, 0.42) 60%, rgba(22, 20, 18, 0.46));
+  --box-floor: rgba(0, 0, 0, 0.4);
+  --box-handle: rgba(255, 236, 205, 0.28);
+  --box-sheen: rgba(255, 236, 205, 0.12);
+  --box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --box-inset: inset 0 1px 0 rgba(255, 236, 205, 0.08), inset 0 -22px 34px rgba(0, 0, 0, 0.28);
+  --pov-frame: #201d19;
   color-scheme: dark;
 }
 

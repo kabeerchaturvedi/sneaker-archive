@@ -29,6 +29,8 @@ export interface Sneaker {
   imageAlt?: string;
   category: SneakerCategory;
   description: string;
+  /** A single styled, worn-in POV photo of this pair. Shown in the enlarged view; a frame is shown when absent. */
+  pov?: string;
   /** Styled photos of this pair. Any look without a photo shows a placeholder frame. */
   looks?: Partial<Record<LookKey, string>>;
 }

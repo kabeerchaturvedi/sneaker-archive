@@ -9,7 +9,7 @@ import {
   type Variants,
 } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { LOOKS, type LookKey, type Sneaker } from '../../types/sneaker';
+import type { Sneaker } from '../../types/sneaker';
 import { SplitText } from '../SplitText/SplitText';
 import { Magnetic } from '../Magnetic/Magnetic';
 import { RollingNumber } from '../RollingNumber/RollingNumber';
@@ -34,7 +34,6 @@ interface SneakerDetailProps {
   onNavigate: (dir: 1 | -1) => void;
 }
 
-const LOOK_LABEL: Record<LookKey, string> = { jeans: 'Jeans', trousers: 'Trousers', shorts: 'Shorts' };
 const EASE = [0.22, 1, 0.36, 1] as const;
 const CURTAIN = [0.76, 0, 0.24, 1] as const;
 const FLOAT_S = 5.2;
@@ -84,9 +83,6 @@ const fade: Variants = {
 
 export function SneakerDetail({ sneakers, openId, linked, direction, origin, onClose, onNavigate }: SneakerDetailProps) {
   const reduce = useReducedMotion() ?? false;
-  const [look, setLook] = useState<LookKey>('jeans');
-  /** Which side the next look wipes in from. */
-  const [frameDir, setFrameDir] = useState<1 | -1>(1);
   /** Info arrives in sequence on open; after the first move, changes are quicker. */
   const [hasMoved, setHasMoved] = useState(false);
   const [shownId, setShownId] = useState(openId);
@@ -94,7 +90,6 @@ export function SneakerDetail({ sneakers, openId, linked, direction, origin, onC
     // React's pattern for responding to a prop change during render
     setShownId(openId);
     setHasMoved(true);
-    setFrameDir(direction === -1 ? -1 : 1);
   }
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -105,12 +100,6 @@ export function SneakerDetail({ sneakers, openId, linked, direction, origin, onC
   const count = sneakers.length;
 
   const t0 = hasMoved ? 0.12 : 0.45;
-
-  const chooseLook = (key: LookKey) => {
-    if (key === look) return;
-    setFrameDir(LOOKS.indexOf(key) > LOOKS.indexOf(look) ? 1 : -1);
-    setLook(key);
-  };
 
   // lock page scroll and move focus into the dialog while it is open
   useEffect(() => {
@@ -153,7 +142,7 @@ export function SneakerDetail({ sneakers, openId, linked, direction, origin, onC
 
   if (!sneaker) return null;
   const alt = sneaker.imageAlt ?? `${sneaker.brand} ${sneaker.model} — ${sneaker.colourway}`;
-  const lookSrc = sneaker.looks?.[look];
+  const povSrc = sneaker.pov;
 
   // background reveal: a circle that grows from the pair's shelf spot to cover the screen
   const radius = Math.hypot(Math.max(origin.x, innerWidth - origin.x), Math.max(origin.y, innerHeight - origin.y)) + 40;
@@ -359,60 +348,37 @@ export function SneakerDetail({ sneakers, openId, linked, direction, origin, onC
             </motion.div>
           </motion.section>
 
-          {/* ---------- right: how the pair styles ---------- */}
+          {/* ---------- right: the pair, worn ---------- */}
           <motion.section
             className={styles.looks}
-            aria-label="How it styles"
+            aria-label="Worn in"
             initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0, transition: { duration: 0.8, delay: 0.35, ease: EASE } }}
             exit={{ opacity: 0, x: 24, transition: { duration: 0.2 } }}
           >
-            <motion.div
-              className={styles.tabs}
-              role="tablist"
-              aria-label="Style with"
-              initial="hidden"
-              animate="show"
-              variants={{ hidden: {}, show: { transition: { delayChildren: 0.55, staggerChildren: 0.07 } } }}
+            <motion.p
+              className={`eyebrow ${styles.looksLabel}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0, transition: { delay: 0.55, duration: 0.5, ease: EASE } }}
             >
-              {LOOKS.map((key) => (
-                <motion.button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  id={`look-tab-${key}`}
-                  aria-selected={look === key}
-                  aria-controls="look-panel"
-                  className={styles.tab}
-                  onClick={() => chooseLook(key)}
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } },
-                  }}
-                >
-                  {look === key && (
-                    <motion.span layoutId="look-pill" className={styles.pill} transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
-                  )}
-                  <span className={styles.tabLabel}>{LOOK_LABEL[key]}</span>
-                </motion.button>
-              ))}
-            </motion.div>
+              On foot
+            </motion.p>
 
-            <div className={styles.frame} id="look-panel" role="tabpanel" aria-labelledby={`look-tab-${look}`}>
-              <AnimatePresence initial={false} custom={frameDir}>
+            <div className={styles.frame}>
+              <AnimatePresence initial={false} custom={direction}>
                 <motion.div
-                  key={`${sneaker.id}-${look}`}
+                  key={sneaker.id}
                   className={styles.frameInner}
-                  custom={frameDir}
+                  custom={direction}
                   variants={reduce ? fade : wipe}
                   initial="enter"
                   animate="center"
                   exit="exit"
                 >
-                  {lookSrc ? (
-                    <img src={lookSrc} alt={`${sneaker.nickname} styled with ${LOOK_LABEL[look].toLowerCase()}`} />
+                  {povSrc ? (
+                    <img src={povSrc} alt={`${sneaker.nickname} worn`} />
                   ) : (
-                    <LookPlaceholder sneaker={sneaker} look={look} />
+                    <PovPlaceholder sneaker={sneaker} />
                   )}
                 </motion.div>
               </AnimatePresence>
@@ -424,13 +390,13 @@ export function SneakerDetail({ sneakers, openId, linked, direction, origin, onC
   );
 }
 
-function LookPlaceholder({ sneaker, look }: { sneaker: Sneaker; look: LookKey }) {
+function PovPlaceholder({ sneaker }: { sneaker: Sneaker }) {
   return (
     <div className={styles.placeholder}>
       <p className={styles.placeholderLabel}>
-        <em>{sneaker.nickname}</em> with {LOOK_LABEL[look].toLowerCase()}
+        <em>{sneaker.nickname}</em>
       </p>
-      <p className={styles.placeholderHint}>Styled photo coming soon</p>
+      <p className={styles.placeholderHint}>Worn photo coming soon</p>
       <img className={styles.placeholderShoe} src={sneaker.image} alt="" aria-hidden="true" />
     </div>
   );
