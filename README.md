@@ -1,5 +1,7 @@
 # The Sneaker Archive
 
+**Live site: [kabeerchaturvedi.com/sneaker-archive](https://kabeerchaturvedi.com/sneaker-archive/)**
+
 A personal sneaker gallery. Five pairs stand on an oak shelf; hover a pair to see its name, click it to enlarge it and see how it styles with jeans, trousers or shorts.
 
 Built with React, TypeScript, Vite, Framer Motion, SCSS modules and Lucide icons.
@@ -27,11 +29,11 @@ git push -u origin main
 
 ## Deploy
 
-**Vercel (recommended):** import the GitHub repo at vercel.com/new and keep the defaults. `vercel.json` already sets the framework (Vite), build command and output folder (`dist`).
+**GitHub Pages (used for the live site):** `.github/workflows/deploy.yml` builds and publishes the site on every push to `master`. It needs Settings → Pages → Source set to **GitHub Actions** once. `vite.config.ts` uses a relative `base`, so the site works from a sub-path or its own domain.
+
+**Vercel:** import the GitHub repo at vercel.com/new and keep the defaults. `vercel.json` already sets the framework (Vite), build command and output folder (`dist`).
 
 **Netlify:** build command `npm run build`, publish directory `dist`.
-
-**GitHub Pages:** `.github/workflows/deploy.yml` builds and publishes the site on every push to `master`. It needs Settings → Pages → Source set to **GitHub Actions** once. `vite.config.ts` uses a relative `base`, so the site works from a sub-path or its own domain.
 
 ## Add or replace a pair
 
