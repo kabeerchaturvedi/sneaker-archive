@@ -31,7 +31,7 @@ git push -u origin main
 
 **Netlify:** build command `npm run build`, publish directory `dist`.
 
-**GitHub Pages:** works as is, because `vite.config.ts` uses a relative `base`. Build, then publish the `dist/` folder (for example with the `actions/deploy-pages` workflow).
+**GitHub Pages:** `.github/workflows/deploy.yml` builds and publishes the site on every push to `master`. It needs Settings → Pages → Source set to **GitHub Actions** once. `vite.config.ts` uses a relative `base`, so the site works from a sub-path or its own domain.
 
 ## Add or replace a pair
 
