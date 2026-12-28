@@ -2,6 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!--
+      Content Security Policy (defence-in-depth). This is a static site that
+      talks to no backend, so the policy is tight: only same-origin code runs.
+      - script-src: own bundle only, plus the sha256 of the inline theme script
+        below. If you edit that script, recompute the hash or the page breaks.
+      - style/font: Google Fonts; img: bundled assets + small inlined data URIs.
+      Note: frame-ancestors can't be set via <meta> (needs an HTTP header, which
+      GitHub Pages doesn't allow), so clickjacking protection isn't enforced here.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'sha256-Ak5QHf0dvAJXHtz0oyU5PjdrOcUQPwadgRSPTcDfw+o='; form-action 'none'"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="The Sneaker Archive — a personal collection of iconic footwear." />
     <meta name="theme-color" content="#F5F3EF" />
