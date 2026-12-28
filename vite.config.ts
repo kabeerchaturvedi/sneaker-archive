@@ -8,5 +8,8 @@ export default defineConfig({
   plugins: [react()],
   build: {
     assetsInlineLimit: process.env.INLINE_ASSETS ? 10_000_000 : 4096,
+    // Drop Vite's inline module-preload polyfill so no un-hashed inline script
+    // ships; modern browsers preload modules natively, and our CSP stays strict.
+    modulePreload: { polyfill: false },
   },
 });
